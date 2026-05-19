@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AETHEREAL | Arquitetura que Define Eras</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+    theme: { extend: {
+        colors: { system: { bg: '#E3E1DC', dark: '#121212', accent: '#374336' } },
+        fontFamily: { display: ['Syncopate','sans-serif'], body: ['Manrope','sans-serif'], mono: ['"Courier New"','monospace'] }
+    }}
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+<style>
+/* ─── RESET & BASE ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --c-bg: #E3E1DC;
+    --c-dark: #121212;
+    --c-accent: #374336;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { overflow-x: hidden; }
+
+body {
+    background: var(--c-dark);
+    color: var(--c-bg);
+    font-family: 'Manrope', sans-serif;
+    cursor: none;
+    opacity: 0;
+    overflow-x: hidden;
+}
+
+/* ─── CURSOR ───────────────────────────────────────── */
+#cursor-dot {
+    position: fixed; top: 0; left: 0; z-index: 99999;
+    width: 8px; height: 8px;
+    background: var(--c-bg);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: width .25s var(--ease-expo), height .25s var(--ease-expo), background .25s ease;
+    will-change: transform;
+}
+#cursor-ring {
+    position: fixed; top: 0; left: 0; z-index: 99998;
+    width: 44px; height: 44px;
+    border: 1px solid rgba(227,225,220,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: width .45s var(--ease-expo), height .45s var(--ease-expo), border-color .3s ease, background .3s ease;
+    will-change: transform;
+}
+body.cursor-hover #cursor-dot { width: 56px; height: 56px; background: rgba(255,255,255,.08); }
+body.cursor-hover #cursor-ring { width: 56px; height: 56px; border-color: rgba(227,225,220,0.0); }
+
+/* ─── NOISE ────────────────────────────────────────── */
+.noise {
+    position: fixed; inset: 0; z-index: 9000; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ─── PRELOADER ────────────────────────────────────── */
+#preloader {
+    position: fixed; inset: 0; z-index: 11000;
+    background: var(--c-dark);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+}
+.pre-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: .65rem; letter-spacing: .35em;
+    text-transform: uppercase; color: rgba(227,225,220,.4);
+    overflow: hidden;
+}
+.pre-label span { display: block; transform: translateY(120%); }
+.pre-word {
+    font-family: 'Syncopate', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 700; letter-spacing: -.03em;
+    line-height: 1; overflow: hidden; color: var(--c-bg);
+}
+.pre-word span { display: block; transform: translateY(110%); }
+.pre-bar-wrap {
+    width: 180px; height: 1px;
+    background: rgba(227,225,220,.15);
+    position: relative; overflow: hidden;
+}
+.pre-bar {
+    position: absolute; left: 0; top: 0;
+    height: 100%; width: 0%;
+    background: var(--c-bg);
+}
+.pre-counter {
+    font-family: 'Courier New', monospace;
+    font-size: .7rem; color: rgba(227,225,220,.3);
+    letter-spacing: .15em;
+}
+
+/* ─── NAVBAR ───────────────────────────────────────── */
+#navbar {
+    position: fixed; top: 0; width: 100%; z-index: 5000;
+    padding: 1.75rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    /* NO mix-blend-mode — it conflicts with textured backgrounds */
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: padding .5s var(--ease-expo),
+                background .4s ease,
+                backdrop-filter .4s ease,
+                box-shadow .4s ease;
+}
+
+/* When user has scrolled past the hero */
+#navbar.nav-active {
+    padding: 1rem 3rem;
+    background: rgba(12, 12, 12, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.06);
+}
+
+.nav-logo {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700; font-size: 1.05rem;
+    letter-spacing: -.03em; color: #FFFFFF;
+    text-shadow: 0 1px 8px rgba(0,0,0,.6);
+    transition: color .3s;
+}
+
+.nav-links {
+    display: flex; gap: 2.5rem;
+    font-family: 'Courier New', monospace;
+    font-size: .62rem; letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.nav-links a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 600;
+    text-shadow: 0 1px 6px rgba(0,0,0,.7);
+    position: relative;
+    padding-bottom: 3px;
+    transition: color .3s;
+}
+
+/* Animated underline on hover — Deep Moss accent */
+.nav-links a::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0%; height: 1px;
+    background: #374336;
+    transition: width .4s var(--ease-expo);
+}
+.nav-links a:hover { color: #E3E1DC; }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+    font-family: 'Courier New', monospace;
+    font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,.65);
+    padding: .7rem 1.6rem; border-radius: 100px;
+    background: rgba(255,255,255,.08);
+    transition: background .35s, border-color .35s, color .35s;
+    cursor: pointer;
+    text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.nav-cta:hover {
+    background: #374336;
+    border-color: #374336;
+    color: #E3E1DC;
+    text-shadow: none;
+}
+
+/* ─── HERO ─────────────────────────────────────────── */
+#hero {
+    position: relative;
+    height: 100vh; min-height: 700px;
+    overflow: hidden;
+    display: flex; align-items: flex-end;
+}
+
+.hero-img-wrap {
+    position: absolute; inset: -10% 0 -10% 0;
+    overflow: hidden;
+}
+.hero-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform-origin: center;
+    will-change: transform;
+}
+.hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(8,8,8,.72) 0%,       /* strong top — protects navbar text */
+        rgba(8,8,8,.25) 18%,
+        rgba(8,8,8,.05) 40%,
+        rgba(18,18,18,.55) 70%,
+        rgba(18,18,18,.97) 100%
+    );
+    z-index: 1;
+}
+.hero-content {
+    position: relative; z-index: 2;
+    width: 100%; padding: 0 3rem 5rem;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: flex-end; gap: 2rem;
+}
+
+/* Headline */
+.hero-headline { overflow: hidden; }
+.hero-line {
+    display: block; overflow: hidden;
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.2rem, 5.5vw, 6rem);
+    line-height: .88;
+    letter-spacing: -.04em;
+    color: var(--c-bg);
+}
+.hero-line.stroke {
+    -webkit-text-stroke: 1.5px var(--c-bg);
+    color: transparent;
+}
+.hero-line span { display: block; transform: translateY(110%); }
+
+/* Sub + Badge */
+.hero-right {
+    display: flex; flex-direction: column;
+    align-items: flex-end; gap: 2rem;
+    padding-bottom: .3rem;
+}
+.hero-sub {
+    font-size: .75rem; font-family: 'Courier New', monospace;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(227,225,220,.55); max-width: 220px; text-align: right;
+    line-height: 1.8;
+    opacity: 0; transform: translateY(20px);
+}
+.hero-badge {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .7rem 1.2rem;
+    background: rgba(255,255,255,.05);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 100px;
+    font-family: 'Courier New', monospace;
+    font-size: .6rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--c-bg);
+    opacity: 0; transform: translateY(20px);
+    transition: background .3s, border-color .3s;
+}
+.hero-badge:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); }
+.hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+
+/* Scroll indicator */
+.hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column;
+    align-items: center; gap: .75rem;
+    opacity: 0;
+}
+.scroll-label {
+    font-family: 'Courier New', monospace;
+    font-size: .55rem; letter-spacing: .3em;
+    text-transform: uppercase; color: rgba(227,225,220,.4);
+}
+.scroll-line {
+    width: 1px; height: 60px; background: rgba(227,225,220,.15);
+    position: relative; overflow: hidden;
+}
+.scroll-line::after {
+    content: ''; position: absolute; top: -100%; left: 0;
+    width: 100%; height: 50%;
+    background: rgba(227,225,220,.6);
+    animation: scrollTrack 2s ease-in-out infinite;
+}
+@keyframes scrollTrack {
+    0% { top: -50%; } 100% { top: 150%; }
+}
+
+/* Hero year stamp */
+.hero-year {
+    position: absolute; top: 50%; left: 3rem;
+    transform: translateY(-50%) rotate(-90deg);
+    transform-origin: left center;
+    font-family: 'Courier New', monospace;
+    font-size: .6rem; letter-spacing: .3em;
+    color: rgba(227,225,220,.25); text-transform: uppercase;
+    z-index: 2; white-space: nowrap;
+    opacity: 0;
+}
+
+/* ─── INTRO SECTION ─────────────────────────────────── */
+#intro {
+    background: var(--c-bg); color: var(--c-dark);
+    padding: 10rem 3rem 8rem;
+    position: relative; z-index: 10;
+}
+.intro-grid {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.4fr;
+    gap: 6rem; align-items: start;
+}
+.intro-tag {
+    font-family: 'Courier New', monospace;
+    font-size: .6rem; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--c-accent);
+    margin-bottom: 2rem; overflow: hidden;
+}
+.intro-tag span { display: block; }
+.intro-h2 {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 400; font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.05; letter-spacing: -.04em;
+    color: var(--c-dark);
+}
+.intro-h2 .word-wrap { display: inline-block; overflow: hidden; padding-bottom: .1em; }
+.intro-h2 .word-inner { display: inline-block; transform: translateY(110%); }
+.intro-body {
+    font-size: 1.1rem; font-weight: 300; line-height: 1.75;
+    color: rgba(18,18,18,.65); margin-top: 3rem;
+    opacity: 0; transform: translateY(30px);
+}
+.intro-divider { width: 40px; height: 1px; background: rgba(18,18,18,.2); margin: 3rem 0; }
+.intro-meta {
+    display: flex; gap: 3rem;
+    font-family: 'Courier New', monospace;
+    font-size: .65rem; letter-spacing: .15em;
+    text-transform: uppercase; color: rgba(18,18,18,.45);
+}
+
+/* ─── PROJECTS SECTION ──────────────────────────────── */
+.projects-section {
+    background: var(--c-dark);
+    color: var(--c-bg);
+    padding: 8rem 0 4rem;
+    position: relative;
+    z-index: 10;
+    overflow: hidden;
+}
+
+/* subtle texture grain */
+.projects-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 0%, rgba(55,67,54,.08) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.projects-header {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 3rem 5rem;
+}
+
+.projects-tag {
+    font-family: 'Courier New', monospace;
+    font-size: .6rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+.proj-tag-inner {
+    display: block;
+    transform: translateY(120%);
+}
+
+.projects-title {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 4.5vw, 4rem);
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: var(--c-bg);
+}
+
+.projects-title-line {
+    width: 0;
+    height: 1px;
+    background: rgba(227,225,220,.15);
+    margin-top: 2.5rem;
+}
+
+/* ─── PROJECT CARD ─────────────────────────────────── */
+.project-card {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 3rem;
+    align-items: center;
+    position: relative;
+}
+
+.project-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-right: 2rem;
+}
+
+.project-number {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 200;
+    color: rgba(227,225,220,.18);
+    line-height: 1;
+    margin-bottom: .5rem;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.project-name {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: var(--c-bg);
+    margin-bottom: .75rem;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.project-location {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-family: 'Courier New', monospace;
+    font-size: .62rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: rgba(227,225,220,.45);
+    margin-bottom: 2rem;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.location-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    flex-shrink: 0;
+}
+
+.project-desc {
+    font-family: 'Manrope', sans-serif;
+    font-size: .95rem;
+    font-weight: 300;
+    line-height: 1.85;
+    color: rgba(227,225,220,.55);
+    max-width: 420px;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(25px);
+}
+
+.project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.project-chip {
+    font-family: 'Courier New', monospace;
+    font-size: .55rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: .4rem .9rem;
+    border: 1px solid rgba(227,225,220,.12);
+    border-radius: 100px;
+    color: rgba(227,225,220,.5);
+    transition: border-color .3s ease, color .3s ease, background .3s ease;
+}
+.project-chip:hover {
+    border-color: var(--c-accent);
+    color: var(--c-bg);
+    background: rgba(55,67,54,.15);
+}
+
+/* ─── PROJECT CTA ──────────────────────────────────── */
+.project-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--c-bg);
+    font-family: 'Courier New', monospace;
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    padding-bottom: 2px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: color .3s ease;
+}
+
+.cta-text {
+    position: relative;
+}
+
+.cta-line {
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--c-accent);
+    transition: width .5s var(--ease-expo), background .3s ease;
+}
+
+.cta-icon {
+    font-size: .9rem;
+    transition: transform .4s var(--ease-expo);
+}
+
+.project-cta:hover .cta-line {
+    width: 60px;
+    background: var(--c-bg);
+}
+.project-cta:hover .cta-icon {
+    transform: translate(3px, -3px);
+}
+.project-cta:hover {
+    color: rgba(227,225,220,.85);
+}
+
+/* ─── PROJECT VISUAL (IMAGE) ───────────────────────── */
+.project-visual {
+    position: relative;
+    overflow: hidden;
+}
+
+.project-img-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    aspect-ratio: 16 / 10;
+    clip-path: inset(0 100% 0 0);
+}
+
+.project-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.08);
+    transition: transform 1.2s var(--ease-expo);
+    will-change: transform;
+}
+
+.project-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(18,18,18,.25) 0%,
+        transparent 50%,
+        rgba(18,18,18,.1) 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.project-card:hover .project-img {
+    transform: scale(1.0);
+}
+
+/* ─── PROJECT DIVIDER ──────────────────────────────── */
+.project-divider {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 3rem;
+}
+
+.divider-line {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(227,225,220,.12) 20%,
+        rgba(55,67,54,.25) 50%,
+        rgba(227,225,220,.12) 80%,
+        transparent 100%
+    );
+}
+
+/* ─── PROJECTS FOOTER ──────────────────────────────── */
+.projects-footer {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 5rem 3rem 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.footer-line {
+    width: 1px;
+    height: 0;
+    background: rgba(227,225,220,.15);
+}
+
+.projects-all-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--c-bg);
+    padding: 1rem 2rem;
+    border: 1px solid rgba(227,225,220,.15);
+    border-radius: 100px;
+    background: rgba(255,255,255,.02);
+    backdrop-filter: blur(8px);
+    transition: background .4s ease, border-color .4s ease, transform .4s var(--ease-expo);
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.projects-all-cta:hover {
+    background: rgba(55,67,54,.2);
+    border-color: var(--c-accent);
+    transform: translateY(-2px);
+}
+
+.all-cta-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(227,225,220,.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .3s ease, border-color .3s ease, transform .4s var(--ease-expo);
+}
+
+.projects-all-cta:hover .all-cta-circle {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    transform: rotate(45deg);
+}
+
+/* ─── MEDIA QUERIES ─────────────────────────────────── */
+@media (max-width: 768px) {
+    #navbar { padding: 1.5rem; }
+    .nav-links, .nav-cta { display: none; }
+    .hero-content { grid-template-columns: 1fr; padding: 0 1.5rem 4rem; }
+    .hero-right { align-items: flex-start; }
+    .hero-sub { text-align: left; }
+    .hero-year { display: none; }
+    #intro { padding: 6rem 1.5rem; }
+    .intro-grid { grid-template-columns: 1fr; gap: 3rem; }
+
+    /* Projects responsive */
+    .projects-header { padding: 0 1.5rem 3rem; }
+    .project-card {
+        grid-template-columns: 1fr;
+        padding: 2.5rem 1.5rem;
+        gap: 2rem;
+    }
+    .project-info { padding-right: 0; order: 2; }
+    .project-visual { order: 1; }
+    .project-img-wrap { aspect-ratio: 16 / 9; }
+    .project-divider { padding: 0 1.5rem; }
+    .projects-footer { padding: 3rem 1.5rem 2rem; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ③-A  IMPACT PHRASES  (scroll-driven opacity cascade)
+══════════════════════════════════════════════════════════ */
+#impact {
+    background: var(--c-dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 10rem 3rem 8rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* architectural blueprint grid */
+#impact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(183,148,89,.03) 1px, transparent 1px),
+        linear-gradient(rgba(183,148,89,.03) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 70% 60% at 75% 40%, black 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 75% 40%, black 0%, transparent 100%);
+}
+
+/* gold glow — right */
+#impact::after {
+    content: '';
+    position: absolute;
+    right: -15%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 45vw;
+    height: 45vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(183,148,89,.07) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* large background watermark */
+.impact-watermark {
+    position: absolute;
+    right: 3rem; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(18rem, 28vw, 32rem);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(227,225,220,.03);
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+}
+
+/* floating accent orb */
+.impact-orb {
+    position: absolute;
+    left: 6%;
+    top: 25%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(183,148,89,.4);
+    box-shadow: 0 0 20px rgba(183,148,89,.2), 0 0 60px rgba(183,148,89,.05);
+    animation: orbFloat 8s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+@keyframes orbFloat {
+    0%   { transform: translate(0, 0); opacity: .4; }
+    50%  { transform: translate(12px, -30px); opacity: .7; }
+    100% { transform: translate(-8px, 15px); opacity: .3; }
+}
+
+.impact-tag {
+    font-family: 'Courier New', monospace;
+    font-size: .6rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+.impact-tag span { display: block; transform: translateY(120%); }
+
+/* gold divider line */
+.impact-line {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(183,148,89,.6) 0%, rgba(183,148,89,.1) 60%, transparent 100%);
+    margin-bottom: 4rem;
+}
+
+.impact-phrases {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    max-width: 1100px;
+    position: relative;
+    z-index: 2;
+}
+
+.impact-phrase {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 6vw, 6.5rem);
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    color: rgba(227,225,220,.12);
+    transition: color .15s ease-out, -webkit-text-stroke .15s ease-out, transform .4s var(--ease-expo);
+    cursor: default;
+    transform: translateX(0);
+}
+/* subtle hover nudge */
+.impact-phrase:hover {
+    transform: translateX(8px);
+}
+
+.impact-phrase.dim    { color: rgba(227,225,220,.22); }
+.impact-phrase.active { color: rgba(227,225,220,.98); }
+
+/* stroke variant for certain phrases */
+.impact-phrase.stroke-ph {
+    -webkit-text-stroke: 1.5px rgba(227,225,220,.18);
+    color: transparent !important;
+}
+.impact-phrase.stroke-ph.active {
+    -webkit-text-stroke: 1.5px rgba(227,225,220,.9);
+    color: transparent !important;
+}
+
+/* gold accent word with shimmer */
+.gold-word {
+    background: linear-gradient(90deg, #b5893c 0%, #e8cc80 25%, #c9a84c 50%, #e8cc80 75%, #b5893c 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: goldShimmer 3s linear infinite;
+}
+@keyframes goldShimmer {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ③-B  SERVICES GRID
+══════════════════════════════════════════════════════════ */
+#servicos {
+    background: var(--c-dark);
+    padding: 8rem 3rem 10rem;
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid rgba(183,148,89,.12);
+}
+
+.services-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.services-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+}
+
+.services-tag {
+    font-family: 'Courier New', monospace;
+    font-size: .6rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+    overflow: hidden;
+}
+.services-tag span { display: block; transform: translateY(120%); }
+
+.services-headline {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3.5vw, 3.2rem);
+    letter-spacing: -.03em;
+    line-height: 1;
+    color: var(--c-bg);
+    max-width: 500px;
+    text-align: right;
+}
+.services-headline .word-wrap { display: inline-block; overflow: hidden; padding-bottom: .1em; }
+.services-headline .word-inner { display: inline-block; transform: translateY(110%); }
+
+/* ── Grid 2×2 ── */
+.services-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid rgba(183,148,89,.12);
+}
+
+.service-block {
+    padding: 3.5rem 3rem 3.5rem;
+    border-right: 1px solid rgba(183,148,89,.12);
+    border-bottom: 1px solid rgba(183,148,89,.12);
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: background .5s ease;
+}
+
+.service-block:nth-child(even)  { border-right: 0; }
+.service-block:nth-child(3),
+.service-block:nth-child(4)    { border-bottom: 0; }
+
+/* hover bg sweep */
+.service-block::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(183,148,89,.05) 0%, rgba(183,148,89,.02) 100%);
+    opacity: 0;
+    transition: opacity .5s ease;
+}
+.service-block:hover::before { opacity: 1; }
+
+/* gold corner accent on hover */
+.service-block::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #c9a84c, transparent);
+    transition: width .6s var(--ease-expo);
+}
+.service-block:hover::after { width: 60%; }
+
+/* ── Icon ── */
+.svc-icon-wrap {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 2rem;
+    position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: transform .4s var(--ease-expo);
+}
+.svc-icon-wrap svg {
+    width: 100%; height: 100%;
+    stroke: url(#goldGrad);
+    fill: none;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.service-block:hover .svc-icon-wrap { transform: translateY(-3px) rotate(3deg); }
+
+/* ── Number ── */
+.svc-number {
+    position: absolute;
+    top: 3rem; right: 3rem;
+    font-family: 'Courier New', monospace;
+    font-size: .58rem;
+    letter-spacing: .22em;
+    color: rgba(183,148,89,.4);
+    opacity: 0;
+}
+
+/* ── Title ── */
+.svc-title {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(.9rem, 1.5vw, 1.25rem);
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    color: var(--c-bg);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(25px);
+}
+
+/* ── Body ── */
+.svc-body {
+    font-family: 'Manrope', sans-serif;
+    font-size: .88rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(227,225,220,.45);
+    max-width: 360px;
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+/* ── Divider inside block ── */
+.svc-divider {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(183,148,89,.5) 0%, transparent 100%);
+    margin-bottom: 1.5rem;
+}
+
+/* hover text shimmer on title */
+.service-block:hover .svc-title {
+    background: linear-gradient(90deg, var(--c-bg) 40%, rgba(183,148,89,.9) 60%, var(--c-bg) 80%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+    0%   { background-position: 100% 50%; }
+    100% { background-position: -100% 50%; }
+}
+
+/* ── Services bottom CTA ── */
+.services-bottom {
+    margin-top: 4rem;
+    display: flex;
+    justify-content: flex-end;
+    opacity: 0;
+    transform: translateY(20px);
+}
+.svc-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--c-bg);
+    border: 1px solid rgba(183,148,89,.3);
+    padding: 1rem 2rem;
+    border-radius: 100px;
+    background: rgba(183,148,89,.04);
+    transition: background .4s ease, border-color .4s ease, transform .4s var(--ease-expo);
+}
+.svc-cta:hover {
+    background: rgba(183,148,89,.12);
+    border-color: rgba(183,148,89,.7);
+    transform: translateY(-2px);
+}
+.svc-cta-circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(183,148,89,.3);
+    display: flex; align-items: center; justify-content: center;
+    transition: background .3s ease, transform .4s var(--ease-expo);
+    color: rgba(183,148,89,.8);
+}
+.svc-cta:hover .svc-cta-circle {
+    background: rgba(183,148,89,.25);
+    transform: rotate(45deg);
+}
+
+/* ── Media queries ── */
+@media (max-width: 900px) {
+    #impact { padding: 8rem 1.5rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-block:nth-child(even) { border-right: 0; }
+    .service-block:nth-child(n)    { border-bottom: 1px solid rgba(183,148,89,.12); }
+    .service-block:last-child      { border-bottom: 0; }
+    .services-top { flex-direction: column; align-items: flex-start; gap: 2rem; }
+    .services-headline { text-align: left; }
+    #servicos { padding: 6rem 1.5rem 7rem; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ④-A  MÉTRICAS — banner de prestígio
+══════════════════════════════════════════════════════════ */
+#metricas {
+    background: var(--c-dark);
+    padding: 6rem 3rem;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid rgba(183,148,89,.1);
+    border-bottom: 1px solid rgba(183,148,89,.1);
+}
+#metricas::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(183,148,89,.03) 0%, transparent 50%, rgba(183,148,89,.02) 100%);
+    pointer-events: none;
+}
+
+.metrics-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+}
+
+.metric-item {
+    text-align: center;
+    padding: 3rem 2rem;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+}
+.metric-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 20%; height: 60%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(183,148,89,.25), transparent);
+}
+
+.metric-number {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    line-height: 1;
+    background: linear-gradient(135deg, #e8cc80 0%, #c9a84c 50%, #b5893c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: .6rem;
+}
+.metric-suffix {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2vw, 1.8rem);
+    background: linear-gradient(135deg, #e8cc80 0%, #c9a84c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.metric-label {
+    font-family: 'Courier New', monospace;
+    font-size: .58rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: rgba(227,225,220,.4);
+    margin-top: .8rem;
+}
+
+.metric-sub {
+    font-family: 'Manrope', sans-serif;
+    font-size: .75rem;
+    font-weight: 300;
+    color: rgba(227,225,220,.25);
+    margin-top: .4rem;
+    line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ④-B  PROCESSO CRIATIVO — timeline vertical
+══════════════════════════════════════════════════════════ */
+#processo {
+    background: var(--c-dark);
+    position: relative;
+    overflow: hidden;
+    padding: 10rem 3rem;
+}
+
+/* Background image with dark overlay */
+.processo-bg {
+    position: absolute; inset: 0;
+    background: url('Arquitetura/assets/processo.png') center/cover no-repeat;
+    opacity: .08;
+    filter: grayscale(30%);
+    pointer-events: none;
+}
+.processo-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg,
+        var(--c-dark) 0%,
+        transparent 15%,
+        transparent 85%,
+        var(--c-dark) 100%
+    );
+}
+
+.processo-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.processo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 6rem;
+}
+
+.processo-tag {
+    font-family: 'Courier New', monospace;
+    font-size: .6rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+    overflow: hidden;
+}
+.processo-tag span { display: block; transform: translateY(120%); }
+
+.processo-headline {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3vw, 2.8rem);
+    letter-spacing: -.03em;
+    line-height: 1.1;
+    color: var(--c-bg);
+    text-align: right;
+    max-width: 480px;
+}
+
+/* ── Timeline wrapper ── */
+.timeline {
+    position: relative;
+    padding-left: 60px;
+}
+
+/* Vertical gold line */
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 18px; top: 0;
+    width: 1px;
+    height: 0;
+    background: linear-gradient(180deg, rgba(183,148,89,.6), rgba(183,148,89,.15));
+}
+
+/* ── Each step ── */
+.timeline-step {
+    position: relative;
+    padding: 2.5rem 0 4rem;
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+/* dot on timeline */
+.timeline-step::before {
+    content: '';
+    position: absolute;
+    left: -49px; top: 3rem;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(183,148,89,.5);
+    background: var(--c-dark);
+    transition: background .4s ease, border-color .4s ease, box-shadow .4s ease;
+    z-index: 3;
+}
+.timeline-step:hover::before {
+    background: rgba(183,148,89,.8);
+    border-color: rgba(183,148,89,1);
+    box-shadow: 0 0 12px rgba(183,148,89,.3), 0 0 30px rgba(183,148,89,.1);
+}
+
+.step-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.step-number {
+    font-family: 'Courier New', monospace;
+    font-size: .55rem;
+    letter-spacing: .2em;
+    color: rgba(183,148,89,.5);
+}
+
+.step-title {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: clamp(.85rem, 1.4vw, 1.15rem);
+    letter-spacing: -.01em;
+    color: var(--c-bg);
+    transition: color .3s ease;
+}
+.timeline-step:hover .step-title {
+    background: linear-gradient(90deg, var(--c-bg) 40%, rgba(183,148,89,.9) 60%, var(--c-bg) 80%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 1.4s linear infinite;
+}
+
+.step-body {
+    font-family: 'Manrope', sans-serif;
+    font-size: .88rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(227,225,220,.4);
+    max-width: 560px;
+    transition: color .35s ease;
+}
+.timeline-step:hover .step-body {
+    color: rgba(227,225,220,.65);
+}
+
+/* step gold accent line */
+.step-accent {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(183,148,89,.5), transparent);
+    margin-top: 1.5rem;
+}
+
+/* ── Processo bottom signature ── */
+.processo-signature {
+    margin-top: 5rem;
+    padding-left: 60px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    opacity: 0;
+    transform: translateY(20px);
+}
+.sig-line {
+    width: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(183,148,89,.4), transparent);
+}
+.sig-text {
+    font-family: 'Courier New', monospace;
+    font-size: .55rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: rgba(227,225,220,.3);
+    white-space: nowrap;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    .metrics-inner { grid-template-columns: repeat(2, 1fr); }
+    .metric-item:nth-child(2)::after { display: none; }
+    .metric-item { padding: 2rem 1rem; }
+    #processo { padding: 7rem 1.5rem; }
+    .processo-header { flex-direction: column; align-items: flex-start; gap: 2rem; }
+    .processo-headline { text-align: left; }
+    .timeline { padding-left: 45px; }
+    .timeline-step::before { left: -34px; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ⑤  CONTATO — seção final premium
+══════════════════════════════════════════════════════════ */
+#contato {
+    background: var(--c-dark);
+    padding: 10rem 3rem 6rem;
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid rgba(183,148,89,.1);
+}
+
+/* architectural grid bg */
+#contato::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+        linear-gradient(90deg, rgba(183,148,89,.02) 1px, transparent 1px),
+        linear-gradient(rgba(183,148,89,.02) 1px, transparent 1px);
+    background-size: 100px 100px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 50% 60% at 80% 30%, black 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 60% at 80% 30%, black 0%, transparent 100%);
+}
+
+.contato-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 6rem;
+    position: relative;
+    z-index: 2;
+}
+
+/* ── Left column ── */
+.contato-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.contato-tag {
+    font-family: 'Courier New', monospace;
+    font-size: .6rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: rgba(183,148,89,.6);
+    margin-bottom: 3rem;
+    overflow: hidden;
+}
+.contato-tag span { display: block; transform: translateY(120%); }
+
+.contato-headline {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.8rem, 5.5vw, 5.5rem);
+    line-height: 1.02;
+    letter-spacing: -.04em;
+    color: var(--c-bg);
+    margin-bottom: 5rem;
+    opacity: 0;
+    transform: translateY(30px);
+}
+.contato-headline em {
+    font-style: italic;
+    font-family: 'Georgia', serif;
+    background: linear-gradient(90deg, #b5893c, #e8cc80, #c9a84c);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: goldShimmer 3s linear infinite;
+}
+
+.contato-info { display: flex; flex-direction: column; gap: 2.5rem; }
+
+.info-block { opacity: 0; transform: translateY(15px); }
+
+.info-label {
+    font-family: 'Courier New', monospace;
+    font-size: .5rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: rgba(183,148,89,.45);
+    margin-bottom: .6rem;
+}
+
+.info-value {
+    font-family: 'Manrope', sans-serif;
+    font-size: .92rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(227,225,220,.55);
+}
+.info-value a {
+    color: rgba(227,225,220,.55);
+    text-decoration: none;
+    transition: color .3s ease;
+}
+.info-value a:hover { color: rgba(183,148,89,.9); }
+
+/* ── Right column — form ── */
+.contato-form-wrap {
+    background: rgba(227,225,220,.02);
+    border: 1px solid rgba(183,148,89,.1);
+    padding: 3.5rem;
+    position: relative;
+    opacity: 0;
+    transform: translateY(25px);
+}
+/* gold corner */
+.contato-form-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, rgba(183,148,89,.6), transparent);
+    transition: width .8s var(--ease-expo);
+}
+.contato-form-wrap:hover::after { width: 50%; }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.form-group {
+    margin-bottom: 2.5rem;
+    position: relative;
+}
+
+.form-label {
+    display: block;
+    font-family: 'Courier New', monospace;
+    font-size: .5rem;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: rgba(227,225,220,.35);
+    margin-bottom: .8rem;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(183,148,89,.15);
+    padding: .8rem 0;
+    font-family: 'Manrope', sans-serif;
+    font-size: .88rem;
+    font-weight: 300;
+    color: var(--c-bg);
+    outline: none;
+    transition: border-color .3s ease;
+    -webkit-appearance: none;
+}
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: rgba(227,225,220,.2);
+}
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+    border-bottom-color: rgba(183,148,89,.6);
+}
+
+/* focus gold line effect */
+.form-group::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(183,148,89,.8), transparent);
+    transition: width .5s var(--ease-expo);
+}
+.form-group:focus-within::after { width: 100%; }
+
+.form-select {
+    cursor: pointer;
+    color: rgba(227,225,220,.35);
+}
+.form-select option {
+    background: var(--c-dark);
+    color: var(--c-bg);
+}
+
+.form-textarea {
+    resize: none;
+    min-height: 100px;
+    border: 1px solid rgba(183,148,89,.1);
+    padding: 1rem;
+    margin-top: .3rem;
+}
+.form-textarea:focus {
+    border-color: rgba(183,148,89,.3);
+}
+
+/* ── Submit button ── */
+.form-submit {
+    width: 100%;
+    padding: 1.2rem 2rem;
+    background: rgba(183,148,89,.08);
+    border: 1px solid rgba(183,148,89,.25);
+    font-family: 'Courier New', monospace;
+    font-size: .6rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--c-bg);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background .4s ease, border-color .4s ease, transform .3s var(--ease-expo);
+}
+.form-submit:hover {
+    background: rgba(183,148,89,.18);
+    border-color: rgba(183,148,89,.6);
+    transform: translateY(-2px);
+}
+/* sweep effect */
+.form-submit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(183,148,89,.1), transparent);
+    transition: left .6s ease;
+}
+.form-submit:hover::before { left: 100%; }
+
+/* ── Footer bar ── */
+.site-footer {
+    margin-top: 8rem;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(183,148,89,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    opacity: 0;
+}
+.footer-brand {
+    font-family: 'Syncopate', sans-serif;
+    font-weight: 700;
+    font-size: .7rem;
+    letter-spacing: .15em;
+    color: rgba(227,225,220,.3);
+}
+.footer-copy {
+    font-family: 'Courier New', monospace;
+    font-size: .5rem;
+    letter-spacing: .15em;
+    color: rgba(227,225,220,.2);
+}
+.footer-links {
+    display: flex;
+    gap: 2rem;
+}
+.footer-links a {
+    font-family: 'Courier New', monospace;
+    font-size: .5rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: rgba(227,225,220,.25);
+    text-decoration: none;
+    transition: color .3s ease;
+}
+.footer-links a:hover { color: rgba(183,148,89,.7); }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+    #contato { padding: 7rem 1.5rem 4rem; }
+    .contato-inner { grid-template-columns: 1fr; gap: 4rem; }
+    .contato-form-wrap { padding: 2rem; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .site-footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+}
+</style>
+</head>
+
+<body class="antialiased selection:bg-system-accent selection:text-white">
+
+<!-- Noise -->
+<div class="noise" aria-hidden="true"></div>
+
+<!-- Custom Cursor -->
+<div id="cursor-dot" aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+
+<!-- Preloader -->
+<div id="preloader" aria-hidden="true">
+    <div class="pre-label"><span>Escritório de Arquitetura</span></div>
+    <div class="pre-word"><span>AETHEREAL</span></div>
+    <div class="pre-bar-wrap"><div class="pre-bar" id="preBar"></div></div>
+    <div class="pre-counter" id="preCounter">0%</div>
+</div>
+
+<!-- Navbar -->
+<nav id="navbar">
+    <div class="nav-logo">AETH.</div>
+    <div class="nav-links">
+        <a href="#projetos" class="interact">Projetos</a>
+        <a href="#impact" class="interact">Filosofia</a>
+        <a href="#processo" class="interact">Processo</a>
+        <a href="#contato" class="interact">Contato</a>
+    </div>
+    <button class="nav-cta interact">Iniciar Projeto</button>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+
+    <!-- Parallax Image -->
+    <div class="hero-img-wrap">
+        <img id="heroImg"
+             src="Arquitetura/assets/foto1.webp"
+             alt="Arquitetura de Alto Padrão"
+             class="hero-img">
+    </div>
+
+    <!-- Overlay -->
+    <div class="hero-overlay"></div>
+
+    <!-- Year Stamp -->
+    <div class="hero-year" id="heroYear">Est. 2024 — São Paulo, Brasil</div>
+
+    <!-- Main Content -->
+    <div class="hero-content">
+        <div class="hero-headline">
+            <div class="hero-line" id="line1"><span>Arquitetura</span></div>
+            <div class="hero-line stroke" id="line2"><span>que Define</span></div>
+            <div class="hero-line" id="line3"><span>Eras.</span></div>
+        </div>
+
+        <div class="hero-right">
+            <p class="hero-sub" id="heroSub">
+                Espaços que transcendem o tempo. Formas que dialogam com a eternidade.
+            </p>
+            <div class="hero-badge interact" id="heroBadge">
+                <span class="hero-badge-dot"></span>
+                Disponível para novos projetos 2026
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="hero-scroll" id="heroScroll">
+        <span class="scroll-label">Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+
+</section>
+
+<!-- ═══════════════ INTRO ═══════════════ -->
+<section id="intro">
+    <div class="intro-grid">
+        <div>
+            <div class="intro-tag"><span>01 / O Manifesto</span></div>
+            <h2 class="intro-h2 split-reveal">
+                Essência do Espaço. Eternidade da Forma.
+            </h2>
+        </div>
+        <div>
+            <p class="intro-body" id="introBody">
+                Não construímos edifícios. Nós esculpimos experiências sensoriais que transcendem a utilidade. Cada projeto nasce de uma obsessão com o detalhe, com o silêncio dos materiais e com a forma como a luz atravessa o concreto no final do dia.
+            </p>
+            <div class="intro-divider"></div>
+            <div class="intro-meta">
+                <span>Est. 2024</span>
+                <span>São Paulo / Berlim</span>
+                <span>+40 Projetos</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ PROJETOS SELECIONADOS ═══════════════ -->
+<section id="projetos" class="projects-section">
+
+    <!-- Section Header -->
+    <div class="projects-header">
+        <div class="projects-tag"><span class="proj-tag-inner">02 / Projetos Selecionados</span></div>
+        <h2 class="projects-title split-reveal">Obras que Transcendem</h2>
+        <div class="projects-title-line"></div>
+    </div>
+
+    <!-- ─── PROJETO 01 ─── -->
+    <article class="project-card" id="proj1">
+        <div class="project-info">
+            <div class="project-number proj-reveal">01</div>
+            <h3 class="project-name proj-reveal">CASA SILÊNCIO</h3>
+            <div class="project-location proj-reveal">
+                <span class="location-dot"></span>
+                São Paulo, Brasil
+            </div>
+
+            <p class="project-desc proj-reveal">
+                Uma residência monolítica em concreto branco aparente, onde o espaço negativo dialoga com a luz zenital. Projetada como refúgio contemplativo — cada ambiente foi esculpido para amplificar o silêncio e dissolver os limites entre interior e paisagem.
+            </p>
+
+            <div class="project-tags proj-reveal">
+                <span class="project-chip">Concreto Aparente</span>
+                <span class="project-chip">Luz Zenital</span>
+                <span class="project-chip">Minimalismo</span>
+            </div>
+
+            <a href="#" class="project-cta proj-reveal interact">
+                <span class="cta-text">Ver Projeto</span>
+                <span class="cta-line"></span>
+                <iconify-icon icon="solar:arrow-right-up-linear" class="cta-icon"></iconify-icon>
+            </a>
+        </div>
+        <div class="project-visual">
+            <div class="project-img-wrap" id="projImg1">
+                <img src="Arquitetura/assets/projeto1.png" alt="Casa Silêncio — Residência Minimalista" class="project-img">
+                <div class="project-img-overlay"></div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Divider -->
+    <div class="project-divider"><div class="divider-line"></div></div>
+
+    <!-- ─── PROJETO 02 ─── -->
+    <article class="project-card" id="proj2">
+        <div class="project-info">
+            <div class="project-number proj-reveal">02</div>
+            <h3 class="project-name proj-reveal">REFÚGIO NÉVOA</h3>
+            <div class="project-location proj-reveal">
+                <span class="location-dot"></span>
+                Campos do Jordão, Brasil
+            </div>
+
+            <p class="project-desc proj-reveal">
+                Reinterpretação contemporânea do abrigo de montanha. Estrutura em aço corten e vidro temperado, suspensa sobre espelho d'água natural. A volumetria brutalista se integra à neblina serrana, criando uma experiência de dissolução entre arquitetura e natureza.
+            </p>
+
+            <div class="project-tags proj-reveal">
+                <span class="project-chip">Aço Corten</span>
+                <span class="project-chip">Balanço Estrutural</span>
+                <span class="project-chip">Biofilia</span>
+            </div>
+
+            <a href="#" class="project-cta proj-reveal interact">
+                <span class="cta-text">Ver Projeto</span>
+                <span class="cta-line"></span>
+                <iconify-icon icon="solar:arrow-right-up-linear" class="cta-icon"></iconify-icon>
+            </a>
+        </div>
+        <div class="project-visual">
+            <div class="project-img-wrap" id="projImg2">
+                <img src="Arquitetura/assets/projeto2.png" alt="Refúgio Névoa — Abrigo Contemporâneo" class="project-img">
+                <div class="project-img-overlay"></div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Divider -->
+    <div class="project-divider"><div class="divider-line"></div></div>
+
+    <!-- ─── PROJETO 03 ─── -->
+    <article class="project-card" id="proj3">
+        <div class="project-info">
+            <div class="project-number proj-reveal">03</div>
+            <h3 class="project-name proj-reveal">ATELIER OBSIDIANA</h3>
+            <div class="project-location proj-reveal">
+                <span class="location-dot"></span>
+                Trancoso, Brasil
+            </div>
+
+            <p class="project-desc proj-reveal">
+                Cozinha gourmet de alto padrão onde o mármore negro encontra a madeira maciça. Um espaço de experiências gastronômicas que celebra a materialidade crua — pendentes artesanais, bancada monolítica em cascata e uma curadoria obsessiva de cada textura e acabamento.
+            </p>
+
+            <div class="project-tags proj-reveal">
+                <span class="project-chip">Mármore Negro</span>
+                <span class="project-chip">Madeira Maciça</span>
+                <span class="project-chip">Alto Padrão</span>
+            </div>
+
+            <a href="#" class="project-cta proj-reveal interact">
+                <span class="cta-text">Ver Projeto</span>
+                <span class="cta-line"></span>
+                <iconify-icon icon="solar:arrow-right-up-linear" class="cta-icon"></iconify-icon>
+            </a>
+        </div>
+        <div class="project-visual">
+            <div class="project-img-wrap" id="projImg3">
+                <img src="Arquitetura/assets/projeto3.png" alt="Atelier Obsidiana — Espaço Gourmet" class="project-img">
+                <div class="project-img-overlay"></div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Section Footer -->
+    <div class="projects-footer">
+        <div class="footer-line"></div>
+        <a href="#" class="projects-all-cta interact">
+            <span>Ver Todos os Projetos</span>
+            <div class="all-cta-circle">
+                <iconify-icon icon="solar:arrow-right-up-linear" class="text-lg"></iconify-icon>
+            </div>
+        </a>
+    </div>
+
+</section>
+
+<!-- SVG defs — gold gradient for icons (hidden) -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#c9a84c"/>
+      <stop offset="50%"  stop-color="#e8cc80"/>
+      <stop offset="100%" stop-color="#b5893c"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ═══════════════ ③-A  FRASES DE IMPACTO ═══════════════ -->
+<section id="impact">
+
+    <!-- Decorative Elements -->
+    <div class="impact-orb" aria-hidden="true"></div>
+    <div class="impact-orb" style="left:85%;top:70%;animation-delay:-3s;width:4px;height:4px;" aria-hidden="true"></div>
+    <div class="impact-watermark" aria-hidden="true">III</div>
+
+    <div class="impact-tag"><span>03 / Filosofia</span></div>
+    <div class="impact-line"></div>
+
+    <div class="impact-phrases">
+        <p class="impact-phrase" data-phrase="0">Não projetamos estruturas.</p>
+        <p class="impact-phrase" data-phrase="1">Forjamos experiências eternas.</p>
+        <p class="impact-phrase stroke-ph" data-phrase="2">Cada detalhe, uma declaração.</p>
+        <p class="impact-phrase" data-phrase="3">Cada obra, um <span class="gold-word">legado</span>.</p>
+    </div>
+
+</section>
+
+<!-- Transition divider between sections -->
+<div style="max-width:1400px;margin:0 auto;padding:0 3rem;">
+    <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(183,148,89,.2),transparent);"></div>
+</div>
+
+<!-- ═══════════════ ③-B  SERVIÇOS ═══════════════ -->
+<section id="servicos">
+  <div class="services-inner">
+
+    <div class="services-top">
+        <div class="services-tag"><span>04 / O Que Fazemos</span></div>
+        <h2 class="services-headline split-reveal-svc">Serviços de Excelência Absoluta</h2>
+    </div>
+
+    <div class="services-grid">
+
+      <!-- Block 01 -->
+      <div class="service-block">
+        <span class="svc-number">01</span>
+        <div class="svc-icon-wrap">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="14"/>
+            <line x1="22" y1="4"  x2="22" y2="10"/>
+            <line x1="22" y1="34" x2="22" y2="40"/>
+            <line x1="4"  y1="22" x2="10" y2="22"/>
+            <line x1="34" y1="22" x2="40" y2="22"/>
+            <circle cx="22" cy="22" r="3"/>
+            <line x1="22" y1="19" x2="31" y2="8"/>
+          </svg>
+        </div>
+        <div class="svc-divider"></div>
+        <h3 class="svc-title">Arquitetura de Legado</h3>
+        <p class="svc-body">Criação de propriedades atemporais que transcendem gerações e redefinem a paisagem urbana e natural com precisão absoluta.</p>
+      </div>
+
+      <!-- Block 02 -->
+      <div class="service-block">
+        <span class="svc-number">02</span>
+        <div class="svc-icon-wrap">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <polygon points="22,4 38,14 38,30 22,40 6,30 6,14"/>
+            <polygon points="22,13 32,19 32,25 22,31 12,25 12,19"/>
+            <circle cx="22" cy="22" r="3"/>
+          </svg>
+        </div>
+        <div class="svc-divider"></div>
+        <h3 class="svc-title">Curadoria de Materiais Nobres</h3>
+        <p class="svc-body">Acesso e seleção global das matérias-primas mais raras e excepcionais, garantindo autenticidade e refinamento máximo em cada superfície.</p>
+      </div>
+
+      <!-- Block 03 -->
+      <div class="service-block">
+        <span class="svc-number">03</span>
+        <div class="svc-icon-wrap">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <rect x="16" y="16" width="12" height="12" rx="2"/>
+            <line x1="22" y1="4"  x2="22" y2="16"/>
+            <line x1="22" y1="28" x2="22" y2="40"/>
+            <line x1="4"  y1="22" x2="16" y2="22"/>
+            <line x1="28" y1="22" x2="40" y2="22"/>
+            <circle cx="22" cy="4"  r="2.5"/>
+            <circle cx="22" cy="40" r="2.5"/>
+            <circle cx="4"  cy="22" r="2.5"/>
+            <circle cx="40" cy="22" r="2.5"/>
+          </svg>
+        </div>
+        <div class="svc-divider"></div>
+        <h3 class="svc-title">Ecossistemas Tecnológicos Invisíveis</h3>
+        <p class="svc-body">Integração de automação e segurança de ponta que operam de forma imperceptível, priorizando o conforto absoluto e total discrição.</p>
+      </div>
+
+      <!-- Block 04 -->
+      <div class="service-block">
+        <span class="svc-number">04</span>
+        <div class="svc-icon-wrap">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <rect x="8" y="20" width="20" height="17" rx="1.5"/>
+            <path d="M13 20 V14 a9 9 0 0 1 18 0 v6"/>
+            <circle cx="18" cy="28" r="2"/>
+            <line x1="18" y1="30" x2="18" y2="33"/>
+            <polyline points="30,27 35,32 43,20"/>
+          </svg>
+        </div>
+        <div class="svc-divider"></div>
+        <h3 class="svc-title">Execução Turnkey de Alta Gestão</h3>
+        <p class="svc-body">Gerenciamento integral da obra com padrão rigoroso de conformidade, entregando o projeto pronto, impecável e sem qualquer atrito.</p>
+      </div>
+
+    </div><!-- /services-grid -->
+
+    <div class="services-bottom">
+        <a href="#contato" class="svc-cta interact">
+            <span>Iniciar Meu Projeto</span>
+            <div class="svc-cta-circle">
+                <iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon>
+            </div>
+        </a>
+    </div>
+
+  </div><!-- /services-inner -->
+</section>
+
+<!-- ═══════════════ ④-A  MÉTRICAS ═══════════════ -->
+<section id="metricas">
+  <div class="metrics-inner">
+
+    <div class="metric-item">
+      <div class="metric-number" data-target="27"><span class="counter-val">0</span><span class="metric-suffix">+</span></div>
+      <div class="metric-label">Anos de Excelência</div>
+      <div class="metric-sub">Desde 1997, redefinindo padrões</div>
+    </div>
+
+    <div class="metric-item">
+      <div class="metric-number" data-target="148"><span class="counter-val">0</span></div>
+      <div class="metric-label">Projetos Entregues</div>
+      <div class="metric-sub">Residências, corporativo e resort</div>
+    </div>
+
+    <div class="metric-item">
+      <div class="metric-number" data-target="12"><span class="counter-val">0</span></div>
+      <div class="metric-label">Países</div>
+      <div class="metric-sub">Presença em 3 continentes</div>
+    </div>
+
+    <div class="metric-item">
+      <div class="metric-number" data-target="34"><span class="counter-val">0</span></div>
+      <div class="metric-label">Prêmios Internacionais</div>
+      <div class="metric-sub">Design, inovação e sustentabilidade</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════ ④-B  PROCESSO CRIATIVO ═══════════════ -->
+<section id="processo">
+  <div class="processo-bg" aria-hidden="true"></div>
+
+  <div class="processo-inner">
+
+    <div class="processo-header">
+      <div class="processo-tag"><span>05 / Metodologia</span></div>
+      <h2 class="processo-headline split-reveal-proc">Nosso Processo Criativo</h2>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-step">
+        <div class="step-header">
+          <span class="step-number">01</span>
+          <h3 class="step-title">Imersão & Escuta Ativa</h3>
+        </div>
+        <p class="step-body">Mergulhamos na essência do cliente — história familiar, rituais diários, aspirações estéticas e funcionais. Cada briefing é uma investigação profunda que transforma desejos abstratos em diretrizes projetuais precisas.</p>
+        <div class="step-accent"></div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="step-header">
+          <span class="step-number">02</span>
+          <h3 class="step-title">Conceituação & Visão Arquitetônica</h3>
+        </div>
+        <p class="step-body">Desenvolvemos a narrativa espacial do projeto — uma tese visual que conecta materialidade, luz e proporção. Maquetes físicas e renderizações hiperrealistas dão corpo à visão antes da primeira fundação.</p>
+        <div class="step-accent"></div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="step-header">
+          <span class="step-number">03</span>
+          <h3 class="step-title">Materialização & Curadoria</h3>
+        </div>
+        <p class="step-body">Seleção criteriosa de cada matéria-prima em nível global — mármores italianos, madeiras certificadas, aço corten japonês. Cada amostra é aprovada pessoalmente, garantindo autenticidade e permanência.</p>
+        <div class="step-accent"></div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="step-header">
+          <span class="step-number">04</span>
+          <h3 class="step-title">Execução de Alta Precisão</h3>
+        </div>
+        <p class="step-body">Gestão integral com tecnologia BIM e monitoramento em tempo real. Equipes especializadas e prazos blindados por contrato. Cada milímetro é conferido, cada acabamento é inspecionado pessoalmente.</p>
+        <div class="step-accent"></div>
+      </div>
+
+      <div class="timeline-step">
+        <div class="step-header">
+          <span class="step-number">05</span>
+          <h3 class="step-title">Entrega & Legado</h3>
+        </div>
+        <p class="step-body">O projeto é entregue pronto para ser vivido — mobiliário, paisagismo, automação e arte integrados. Acompanhamento pós-entrega e garantia estendida asseguram que cada detalhe permaneça impecável.</p>
+        <div class="step-accent"></div>
+      </div>
+
+    </div><!-- /timeline -->
+
+    <div class="processo-signature">
+      <div class="sig-line"></div>
+      <span class="sig-text">Do conceito à entrega — excelência em cada etapa</span>
+    </div>
+
+  </div><!-- /processo-inner -->
+</section>
+
+<!-- ═══════════════ ⑤  CONTATO ═══════════════ -->
+<section id="contato">
+  <div class="contato-inner">
+
+    <!-- Left -->
+    <div class="contato-left">
+      <div>
+        <div class="contato-tag"><span>Acesso Privado</span></div>
+        <h2 class="contato-headline">Inicie uma<br><em>conversa.</em></h2>
+      </div>
+
+      <div class="contato-info">
+        <div class="info-block">
+          <div class="info-label">Sede</div>
+          <div class="info-value">
+            AETHEREAL Studio<br>
+            Av. Brigadeiro Faria Lima, 3477<br>
+            Itaim Bibi — São Paulo, SP
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Linha Direta</div>
+          <div class="info-value">
+            <a href="tel:+551135096428" class="interact">+55 11 3509-6428</a>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">Correspondência</div>
+          <div class="info-value">
+            <a href="mailto:contato@dracones.com.br" class="interact">contato@dracones.com.br</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right — Form -->
+    <div class="contato-form-wrap">
+      <form id="contatoForm" autocomplete="off">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fname">Primeiro Nome</label>
+            <input class="form-input interact" type="text" id="fname" name="fname" placeholder="—" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lname">Sobrenome</label>
+            <input class="form-input interact" type="text" id="lname" name="lname" placeholder="—">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Endereço de E-mail</label>
+          <input class="form-input interact" type="email" id="email" name="email" placeholder="—" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inquiry">Natureza da Consulta</label>
+          <select class="form-select interact" id="inquiry" name="inquiry" required>
+            <option value="" disabled selected>Selecione uma opção</option>
+            <option value="residencial">Projeto Residencial</option>
+            <option value="corporativo">Projeto Corporativo</option>
+            <option value="interiores">Design de Interiores</option>
+            <option value="consultoria">Consultoria Arquitetônica</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="message">Mensagem</label>
+          <textarea class="form-textarea interact" id="message" name="message" placeholder="Descreva brevemente seu projeto ou necessidade..." rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="form-submit interact">Enviar com Confidencialidade</button>
+
+      </form>
+    </div>
+
+  </div><!-- /contato-inner -->
+
+  <!-- Site Footer -->
+  <div class="site-footer" style="max-width:1400px;margin:8rem auto 0;">
+    <span class="footer-brand">AETH.</span>
+    <span class="footer-copy">© 2026 AETHEREAL STUDIO. Todos os direitos reservados.</span>
+    <div class="footer-links">
+      <a href="#" class="interact">Instagram</a>
+      <a href="#" class="interact">LinkedIn</a>
+      <a href="#" class="interact">Política de Privacidade</a>
+    </div>
+  </div>
+
+</section>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════════ */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function loop() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    dot.style.transform  = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+    ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(loop);
+})();
+
+document.querySelectorAll('.interact, a, button, input, select').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+/* ═══════════════════════════════════════════════
+   GSAP + LENIS SETUP
+═══════════════════════════════════════════════ */
+gsap.registerPlugin(ScrollTrigger);
+
+const lenis = new Lenis({
+    duration: 1.4,
+    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smooth: true
+});
+function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
+requestAnimationFrame(raf);
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.lagSmoothing(0);
+
+/* ═══════════════════════════════════════════════
+   PRELOADER
+═══════════════════════════════════════════════ */
+const bar     = document.getElementById('preBar');
+const counter = document.getElementById('preCounter');
+let prog = 0;
+
+const countUp = setInterval(() => {
+    prog = Math.min(prog + Math.random() * 4, 100);
+    const v = Math.floor(prog);
+    bar.style.width = v + '%';
+    counter.textContent = v + '%';
+    if (v >= 100) clearInterval(countUp);
+}, 40);
+
+const preTl = gsap.timeline();
+
+preTl
+    .to('.pre-label span',  { y: '0%', duration: .9, ease: 'expo.out', delay: .2 })
+    .to('.pre-word span',   { y: '0%', duration: 1.1, ease: 'expo.out' }, '-=.5')
+    .to({}, { duration: 1.2 }) // hold
+    .to('.pre-word span',   { y: '-110%', duration: .8, ease: 'expo.in' })
+    .to('.pre-label span',  { y: '-110%', duration: .6, ease: 'expo.in' }, '-=.5')
+    .to('#preloader', {
+        yPercent: -100, duration: 1.1, ease: 'power4.inOut',
+        onComplete: () => {
+            document.getElementById('preloader').style.display = 'none';
+            document.body.style.opacity = 1;
+            initHero();
+        }
+    });
+
+/* ═══════════════════════════════════════════════
+   INIT HERO ANIMATIONS
+═══════════════════════════════════════════════ */
+function initHero() {
+
+    // Lines reveal
+    gsap.to(['#line1 span','#line2 span','#line3 span'], {
+        y: '0%', duration: 1.4, stagger: .12, ease: 'expo.out'
+    });
+
+    // Sub + badge + year
+    gsap.to(['#heroSub','#heroBadge','#heroYear'], {
+        opacity: 1, y: 0, duration: 1, stagger: .12,
+        delay: .5, ease: 'expo.out'
+    });
+
+    // Scroll indicator
+    gsap.to('#heroScroll', { opacity: 1, duration: 1, delay: 1.2, ease: 'power2.out' });
+
+    /* ── HERO PARALLAX (image translate + subtle scale) ── */
+    gsap.fromTo('#heroImg',
+        { scale: 1.08 },
+        {
+            scale: 1,
+            yPercent: 18,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: '#hero',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 1.5
+            }
+        }
+    );
+
+    /* ── HERO CONTENT subtle parallax out ── */
+    gsap.to('.hero-content', {
+        yPercent: 25, opacity: 0, ease: 'none',
+        scrollTrigger: {
+            trigger: '#hero', start: 'center top', end: 'bottom top', scrub: 1
+        }
+    });
+
+    /* ── INTRO SPLIT REVEAL ── */
+    splitReveal('.split-reveal');
+
+    gsap.to('#introBody', {
+        opacity: 1, y: 0, duration: 1.2, ease: 'expo.out',
+        scrollTrigger: { trigger: '#introBody', start: 'top 82%', toggleActions: 'play none none reverse' }
+    });
+
+    /* ══════════════════════════════════════════════════
+       PROJECTS SECTION ANIMATIONS
+    ══════════════════════════════════════════════════ */
+    initProjects();
+
+    /* ══════════════════════════════════════════════════
+       THIRD FOLD ANIMATIONS
+    ══════════════════════════════════════════════════ */
+    initImpact();
+    initServices();
+
+    /* ══════════════════════════════════════════════════
+       FOURTH FOLD ANIMATIONS
+    ══════════════════════════════════════════════════ */
+    initMetrics();
+    initProcess();
+
+    /* ══════════════════════════════════════════════════
+       CONTACT SECTION ANIMATIONS
+    ══════════════════════════════════════════════════ */
+    initContact();
+
+    /* ── NAVBAR: transparent on hero, glass when scrolled ── */
+    const nav     = document.getElementById('navbar');
+    const heroH   = document.getElementById('hero').offsetHeight;
+    let   lastY   = 0;
+    let   hidden  = false;
+
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+
+        /* ① Glass state — activates after 80px of scroll */
+        if (y > 80) {
+            nav.classList.add('nav-active');
+        } else {
+            nav.classList.remove('nav-active');
+        }
+
+        /* ② Hide on fast scroll-down inside hero; always show outside hero */
+        if (y > heroH) {
+            /* Out of hero — always visible */
+            if (hidden) {
+                gsap.to(nav, { yPercent: 0, duration: .5, ease: 'power3.out', overwrite: true });
+                hidden = false;
+            }
+        } else {
+            /* Inside hero — hide on down-scroll, reveal on up-scroll */
+            if (y > lastY && y > 120 && !hidden) {
+                gsap.to(nav, { yPercent: -110, duration: .4, ease: 'power3.in', overwrite: true });
+                hidden = true;
+            } else if (y < lastY && hidden) {
+                gsap.to(nav, { yPercent: 0, duration: .5, ease: 'power3.out', overwrite: true });
+                hidden = false;
+            }
+        }
+
+        lastY = y;
+    }, { passive: true });
+
+    // Smooth scroll for nav links using Lenis
+    document.querySelectorAll('#navbar a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', e => {
+            e.preventDefault();
+            const targetId = anchor.getAttribute('href');
+            const targetEl = document.querySelector(targetId);
+            if (targetEl) {
+                lenis.scrollTo(targetEl, { offset: -80 });
+            }
+        });
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   SPLIT TEXT UTILITY
+═══════════════════════════════════════════════ */
+function splitReveal(selector) {
+    document.querySelectorAll(selector).forEach(el => {
+        const words = el.innerText.trim().split(' ');
+        el.innerHTML = words.map(w =>
+            `<span class="word-wrap"><span class="word-inner">${w}</span></span> `
+        ).join('');
+
+        gsap.to(el.querySelectorAll('.word-inner'), {
+            y: '0%', duration: 1.2, stagger: .04, ease: 'expo.out',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top 85%',
+                toggleActions: 'play none none reverse'
+            }
+        });
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   PROJECTS SECTION — SCROLL ANIMATIONS
+═══════════════════════════════════════════════ */
+function initProjects() {
+
+    /* ── Section header ── */
+    gsap.to('.proj-tag-inner', {
+        y: '0%',
+        duration: 1,
+        ease: 'expo.out',
+        scrollTrigger: {
+            trigger: '.projects-header',
+            start: 'top 82%',
+            toggleActions: 'play none none reverse'
+        }
+    });
+
+    gsap.to('.projects-title-line', {
+        width: '100%',
+        duration: 1.8,
+        ease: 'expo.out',
+        scrollTrigger: {
+            trigger: '.projects-header',
+            start: 'top 75%',
+            toggleActions: 'play none none reverse'
+        }
+    });
+
+    /* ── Each project card ── */
+    document.querySelectorAll('.project-card').forEach((card) => {
+        const reveals = card.querySelectorAll('.proj-reveal');
+        const imgWrap = card.querySelector('.project-img-wrap');
+        const img     = card.querySelector('.project-img');
+
+        // Text elements staggered reveal
+        gsap.to(reveals, {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.1,
+            ease: 'expo.out',
+            scrollTrigger: {
+                trigger: card,
+                start: 'top 78%',
+                toggleActions: 'play none none reverse'
+            }
+        });
+
+        // Image clip-path reveal (curtain from left)
+        if (imgWrap) {
+            gsap.to(imgWrap, {
+                clipPath: 'inset(0 0% 0 0)',
+                duration: 1.4,
+                ease: 'expo.inOut',
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 75%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        }
+
+        // Image subtle parallax on scroll
+        if (img) {
+            gsap.to(img, {
+                yPercent: -8,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1.5
+                }
+            });
+        }
+    });
+
+    /* ── Divider lines ── */
+    document.querySelectorAll('.divider-line').forEach(line => {
+        gsap.to(line, {
+            width: '100%',
+            duration: 1.4,
+            ease: 'expo.out',
+            scrollTrigger: {
+                trigger: line,
+                start: 'top 88%',
+                toggleActions: 'play none none reverse'
+            }
+        });
+    });
+
+    /* ── Footer ── */
+    gsap.to('.footer-line', {
+        height: '60px',
+        duration: 1.2,
+        ease: 'expo.out',
+        scrollTrigger: {
+            trigger: '.projects-footer',
+            start: 'top 88%',
+            toggleActions: 'play none none reverse'
+        }
+    });
+
+    gsap.to('.projects-all-cta', {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        ease: 'expo.out',
+        scrollTrigger: {
+            trigger: '.projects-footer',
+            start: 'top 85%',
+            toggleActions: 'play none none reverse'
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   IMPACT PHRASES — polished scroll reveals
+═══════════════════════════════════════════════ */
+function initImpact() {
+
+    const st_impact = { trigger: '#impact', start: 'top 80%', toggleActions: 'play none none reverse' };
+
+    /* tag slide-up */
+    gsap.to('.impact-tag span', {
+        y: '0%', duration: 1, ease: 'expo.out',
+        scrollTrigger: st_impact
+    });
+
+    /* gold divider line */
+    gsap.to('.impact-line', {
+        width: '120px', duration: 1.4, ease: 'expo.out', delay: .2,
+        scrollTrigger: st_impact
+    });
+
+    /* watermark fade + parallax */
+    gsap.to('.impact-watermark', {
+        opacity: 1, duration: 1.6, ease: 'power2.out', delay: .3,
+        scrollTrigger: st_impact
+    });
+    gsap.to('.impact-watermark', {
+        yPercent: -15, ease: 'none',
+        scrollTrigger: {
+            trigger: '#impact',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 2
+        }
+    });
+
+    /* each phrase: color + subtle slide */
+    const phrases = document.querySelectorAll('.impact-phrase');
+    phrases.forEach((ph, i) => {
+
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: ph,
+                start: 'top 85%',
+                toggleActions: 'play none none reverse'
+            },
+            delay: i * 0.06
+        });
+
+        if (ph.classList.contains('stroke-ph')) {
+            tl.to(ph, {
+                duration: 0.7,
+                ease: 'power2.out',
+                onStart: () => ph.classList.add('active'),
+                onReverseComplete: () => ph.classList.remove('active')
+            });
+        } else {
+            tl.to(ph, {
+                color: 'rgba(227,225,220,0.98)',
+                duration: 0.7,
+                ease: 'power2.out'
+            });
+        }
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   SERVICES — staggered block reveals + hover FX
+═══════════════════════════════════════════════ */
+function initServices() {
+
+    /* tag */
+    gsap.to('.services-tag span', {
+        y: '0%', duration: 1, ease: 'expo.out',
+        scrollTrigger: { trigger: '#servicos', start: 'top 82%', toggleActions: 'play none none reverse' }
+    });
+
+    /* headline word-by-word */
+    splitReveal('.split-reveal-svc');
+
+    /* each block: stagger reveals + hover brightness */
+    document.querySelectorAll('.service-block').forEach((block, i) => {
+        const delay = i % 2 === 0 ? 0 : 0.12;
+        const st = { trigger: block, start: 'top 82%', toggleActions: 'play none none reverse' };
+
+        gsap.to(block.querySelector('.svc-icon-wrap'), {
+            opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay,
+            scrollTrigger: st
+        });
+        gsap.to(block.querySelector('.svc-number'), {
+            opacity: 1, duration: .8, ease: 'expo.out', delay: delay + .1,
+            scrollTrigger: st
+        });
+        gsap.to(block.querySelector('.svc-divider'), {
+            width: '56px', duration: 1.1, ease: 'expo.out', delay: delay + .15,
+            scrollTrigger: st
+        });
+        gsap.to(block.querySelector('.svc-title'), {
+            opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: delay + .2,
+            scrollTrigger: st
+        });
+        gsap.to(block.querySelector('.svc-body'), {
+            opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: delay + .32,
+            scrollTrigger: st
+        });
+
+        /* hover: brighten body text */
+        const body = block.querySelector('.svc-body');
+        block.addEventListener('mouseenter', () => {
+            gsap.to(body, { color: 'rgba(227,225,220,.7)', duration: .35, ease: 'power2.out' });
+        });
+        block.addEventListener('mouseleave', () => {
+            gsap.to(body, { color: 'rgba(227,225,220,.45)', duration: .35, ease: 'power2.out' });
+        });
+    });
+
+    /* bottom CTA */
+    gsap.to('.services-bottom', {
+        opacity: 1, y: 0, duration: 1, ease: 'expo.out',
+        scrollTrigger: { trigger: '.services-bottom', start: 'top 90%', toggleActions: 'play none none reverse' }
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   METRICS — animated counters
+═══════════════════════════════════════════════ */
+function initMetrics() {
+
+    document.querySelectorAll('.metric-item').forEach((item, i) => {
+        gsap.to(item, {
+            opacity: 1, y: 0, duration: 1, ease: 'expo.out',
+            delay: i * 0.12,
+            scrollTrigger: {
+                trigger: '#metricas',
+                start: 'top 80%',
+                toggleActions: 'play none none reverse'
+            },
+            onStart: () => {
+                const numEl = item.querySelector('.counter-val');
+                const target = parseInt(item.querySelector('.metric-number').dataset.target);
+                gsap.to({ val: 0 }, {
+                    val: target,
+                    duration: 2,
+                    ease: 'power2.out',
+                    delay: i * 0.1,
+                    onUpdate: function() {
+                        numEl.textContent = Math.floor(this.targets()[0].val);
+                    }
+                });
+            }
+        });
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   PROCESS — timeline reveals
+═══════════════════════════════════════════════ */
+function initProcess() {
+
+    /* tag */
+    gsap.to('.processo-tag span', {
+        y: '0%', duration: 1, ease: 'expo.out',
+        scrollTrigger: { trigger: '#processo', start: 'top 82%', toggleActions: 'play none none reverse' }
+    });
+
+    /* headline */
+    splitReveal('.split-reveal-proc');
+
+    /* vertical gold line growth */
+    gsap.to('.timeline::before', { height: '100%' }); // fallback
+    const timeline = document.querySelector('.timeline');
+    if (timeline) {
+        const lineProxy = document.createElement('div');
+        gsap.to(lineProxy, {
+            '--h': '100%',
+            scrollTrigger: {
+                trigger: timeline,
+                start: 'top 75%',
+                end: 'bottom 60%',
+                scrub: 1.5,
+                onUpdate: (self) => {
+                    timeline.style.setProperty('--line-h', (self.progress * 100) + '%');
+                }
+            }
+        });
+        // use CSS variable for the line height
+        timeline.style.cssText += ';--line-h:0%';
+        const style = document.createElement('style');
+        style.textContent = `.timeline::before { height: var(--line-h, 0%) !important; }`;
+        document.head.appendChild(style);
+    }
+
+    /* each step */
+    document.querySelectorAll('.timeline-step').forEach((step, i) => {
+        const st = { trigger: step, start: 'top 82%', toggleActions: 'play none none reverse' };
+
+        gsap.to(step, {
+            opacity: 1, x: 0, duration: 1, ease: 'expo.out',
+            delay: 0.06 * i,
+            scrollTrigger: st
+        });
+
+        gsap.to(step.querySelector('.step-accent'), {
+            width: '48px', duration: 1.2, ease: 'expo.out',
+            delay: 0.06 * i + 0.3,
+            scrollTrigger: st
+        });
+
+        /* hover body brightness */
+        const body = step.querySelector('.step-body');
+        step.addEventListener('mouseenter', () => {
+            gsap.to(body, { color: 'rgba(227,225,220,.65)', duration: .35, ease: 'power2.out' });
+        });
+        step.addEventListener('mouseleave', () => {
+            gsap.to(body, { color: 'rgba(227,225,220,.4)', duration: .35, ease: 'power2.out' });
+        });
+    });
+
+    /* signature */
+    gsap.to('.processo-signature', {
+        opacity: 1, y: 0, duration: 1, ease: 'expo.out',
+        scrollTrigger: { trigger: '.processo-signature', start: 'top 90%', toggleActions: 'play none none reverse' }
+    });
+    gsap.to('.sig-line', {
+        width: '80px', duration: 1.4, ease: 'expo.out',
+        scrollTrigger: { trigger: '.processo-signature', start: 'top 90%', toggleActions: 'play none none reverse' }
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   CONTACT — reveal animations
+═══════════════════════════════════════════════ */
+function initContact() {
+
+    const st_contato = { trigger: '#contato', start: 'top 80%', toggleActions: 'play none none reverse' };
+
+    /* tag */
+    gsap.to('.contato-tag span', {
+        y: '0%', duration: 1, ease: 'expo.out',
+        scrollTrigger: st_contato
+    });
+
+    /* headline */
+    gsap.to('.contato-headline', {
+        opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: .15,
+        scrollTrigger: st_contato
+    });
+
+    /* info blocks */
+    document.querySelectorAll('.info-block').forEach((block, i) => {
+        gsap.to(block, {
+            opacity: 1, y: 0, duration: 1, ease: 'expo.out',
+            delay: .25 + i * 0.1,
+            scrollTrigger: st_contato
+        });
+    });
+
+    /* form wrap */
+    gsap.to('.contato-form-wrap', {
+        opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: .2,
+        scrollTrigger: st_contato
+    });
+
+    /* footer */
+    gsap.to('.site-footer', {
+        opacity: 1, duration: 1, ease: 'power2.out',
+        scrollTrigger: { trigger: '.site-footer', start: 'top 92%', toggleActions: 'play none none reverse' }
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Design System - DS2 (Digital Stone & Glow)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        system: { bg: '#EAEAE5', dark: '#1C1C1C', accent: '#374336' }
+                    },
+                    fontFamily: {
+                        display: ['Syncopate', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                        mono: ['Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <style>
+        :root { --c-bg: #EAEAE5; --c-dark: #1C1C1C; }
+        body { background-color: var(--c-bg); color: var(--c-dark); margin: 0; opacity: 0; }
+        
+        .text-transparent-stroke {
+            -webkit-text-stroke: 1.5px var(--c-dark); color: transparent;
+        }
+
+        .loader { position: fixed; inset: 0; background: var(--c-bg); z-index: 11000; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        .loader-text { font-family: 'Syncopate', sans-serif; font-size: 3vw; -webkit-text-stroke: 1px var(--c-dark); color: transparent; }
+        .loader-bar-container { width: 200px; height: 1px; background: rgba(0,0,0,0.1); margin-top: 20px; position: relative; }
+        .loader-bar { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--c-dark); }
+
+        .glass-panel { background: rgba(255,255,255,0.4); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.6); }
+        
+        .hover-glow { transition: all 0.3s ease; position: relative; }
+        .hover-glow::after {
+            content: ''; position: absolute; inset: -5px; background: radial-gradient(circle, rgba(28,28,28,0.1) 0%, transparent 70%);
+            z-index: -1; opacity: 0; transition: opacity 0.3s ease; border-radius: inherit;
+        }
+        .hover-glow:hover::after { opacity: 1; }
+
+        .parallax-bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; z-index: 0; opacity: 0.15; filter: grayscale(100%); }
+        .word-inner { display: inline-block; transform: translateY(110%); }
+        .word-wrap { display: inline-block; overflow: hidden; padding-bottom: 0.1em; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Preloader -->
+    <div class="loader">
+        <div class="loader-text">INITIALIZING</div>
+        <div class="loader-bar-container"><div class="loader-bar"></div></div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed top-6 left-1/2 -translate-x-1/2 glass-panel px-8 py-4 rounded-full z-50 flex gap-8 items-center font-mono text-xs uppercase tracking-widest shadow-xl">
+        <a href="#hero" class="hover:text-system-accent">Hero</a>
+        <a href="#typography" class="hover:text-system-accent">Type</a>
+        <div class="w-1 h-1 bg-black rounded-full"></div>
+        <a href="#components" class="hover:text-system-accent">UI Elements</a>
+    </nav>
+
+    <!-- 1. Hero -->
+    <section id="hero" class="min-h-screen relative flex items-center justify-center overflow-hidden border-b border-black/10">
+        <img src="23c4e5216783.webp" class="parallax-bg hero-img" alt="BG">
+        <div class="relative z-10 w-full px-10 grid grid-cols-12 gap-4 items-center">
+            <div class="col-span-12 md:col-span-8">
+                <h1 class="font-display text-[10vw] leading-[0.8] uppercase split-text">
+                    <span class="text-transparent-stroke block">DIGITAL</span>
+                    <span class="block text-system-dark">STONE</span>
+                </h1>
+            </div>
+            <div class="col-span-12 md:col-span-4 flex flex-col items-end text-right">
+                <p class="font-body text-lg text-black/60 max-w-sm mb-8 hero-fade opacity-0">Fusing stark typography with translucent glass layers for a modern aesthetic.</p>
+                <div class="w-32 h-32 rounded-full border border-black flex items-center justify-center animate-spin-slow hover:bg-black hover:text-white transition-colors cursor-pointer group">
+                    <iconify-icon icon="solar:arrow-right-up-linear" class="text-3xl group-hover:rotate-45 transition-transform"></iconify-icon>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2 & 3. Typography and Colors -->
+    <section id="typography" class="py-32 px-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-20">
+        <div>
+            <h2 class="font-display text-4xl mb-12 text-transparent-stroke">TYPOGRAPHY</h2>
+            <div class="space-y-8">
+                <div><span class="text-xs font-mono text-black/50">H1 Display</span><h1 class="font-display text-5xl">Inter & Sync</h1></div>
+                <div class="h-px bg-black/10 w-full"></div>
+                <div><span class="text-xs font-mono text-black/50">Body Text</span><p class="font-body text-lg">Legibility combined with architectural structure.</p></div>
+            </div>
+        </div>
+        <div>
+            <h2 class="font-display text-4xl mb-12 text-transparent-stroke">COLORS</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-6 border border-black/10 bg-[#EAEAE5] rounded hover-glow"><p class="font-bold">Stone</p><p class="font-mono text-xs">#EAEAE5</p></div>
+                <div class="p-6 border border-black/10 bg-[#1C1C1C] text-white rounded hover-glow"><p class="font-bold text-transparent-stroke" style="-webkit-text-stroke: 1px white;">Dark</p><p class="font-mono text-xs">#1C1C1C</p></div>
+                <div class="p-6 border border-black/10 bg-white rounded col-span-2 glass-panel hover-glow"><p class="font-bold">Glass Surface</p><p class="font-mono text-xs">rgba(255,255,255,0.4)</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. UI Components -->
+    <section id="components" class="py-32 bg-white relative overflow-hidden border-y border-black/10">
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        
+        <div class="max-w-7xl mx-auto px-10 relative z-10">
+            <h2 class="font-display text-4xl mb-16 text-transparent-stroke">COMPONENTS</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card -->
+                <div class="col-span-1 md:col-span-2 glass-panel p-10 rounded-2xl group cursor-pointer hover:shadow-2xl transition-all duration-500">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="font-mono text-xs bg-black text-white px-3 py-1 rounded-full">Interactive Card</span>
+                        <iconify-icon icon="solar:widget-add-linear" class="text-2xl opacity-50 group-hover:opacity-100"></iconify-icon>
+                    </div>
+                    <h3 class="font-display text-3xl mb-4 group-hover:text-transparent-stroke transition-colors">Hover Effect</h3>
+                    <p class="font-body text-black/60 mb-8">This card utilizes the glass-panel class and transforms the typography stroke on hover.</p>
+                    <div class="w-full h-40 bg-black/5 rounded-xl overflow-hidden relative">
+                        <img src="98984301b87c.webp" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 absolute">
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="col-span-1 flex flex-col gap-8">
+                    <button class="w-full py-5 border border-black rounded-full font-mono text-xs uppercase tracking-widest hover:bg-black hover:text-white transition-colors relative overflow-hidden group">
+                        <span class="relative z-10">Primary Action</span>
+                    </button>
+                    <div class="glass-panel p-6 rounded-2xl flex-1 flex flex-col justify-center">
+                        <p class="font-mono text-xs mb-4">Input Field</p>
+                        <input type="text" class="w-full bg-transparent border-b border-black/20 py-2 outline-none focus:border-black transition-colors" placeholder="Type here...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 & 6. Animations -->
+    <section class="py-32 overflow-hidden bg-system-dark text-white text-center">
+        <h2 class="font-display text-5xl text-transparent-stroke" style="-webkit-text-stroke: 1.5px rgba(255,255,255,0.2);">MOTION & GLOW</h2>
+        <div class="mt-20 flex justify-center gap-10">
+            <div class="w-20 h-20 rounded-full border border-white/20 flex items-center justify-center hover:scale-125 transition-transform cursor-pointer hover:bg-white/10"><iconify-icon icon="solar:play-linear" class="text-2xl"></iconify-icon></div>
+            <div class="w-20 h-20 rounded-full border border-white/20 flex items-center justify-center hover:scale-125 transition-transform cursor-pointer hover:bg-white/10"><iconify-icon icon="solar:pause-linear" class="text-2xl"></iconify-icon></div>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+        const lenis = new Lenis({ smooth: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        const text = document.querySelector('.split-text');
+        if(text) {
+            const lines = text.innerHTML.split('<span');
+            text.innerHTML = '';
+            lines.forEach(line => {
+                if(line.trim() !== '') {
+                    text.innerHTML += `<span class="word-wrap"><span class="word-inner"><span${line}</span></span>`;
+                }
+            });
+        }
+
+        const tl = gsap.timeline({ onComplete: () => { document.body.style.opacity = 1; }});
+        tl.to('.loader-bar', { width: '100%', duration: 1.2, ease: 'expo.inOut' })
+          .to('.loader', { yPercent: -100, duration: 0.8, ease: 'power3.inOut' })
+          .to('.word-inner', { y: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, "-=0.2")
+          .to('.hero-fade', { opacity: 1, duration: 1 }, "-=0.5");
+
+        gsap.to('.hero-img', {
+            yPercent: 20,
+            scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
+        });
+    </script>
+</body>
+</html>

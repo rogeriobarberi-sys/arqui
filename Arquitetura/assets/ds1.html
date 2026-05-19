@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Design System - DS1 (Brutalist White)</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        system: {
+                            bg: '#FFFFFF',
+                            dark: '#121212',
+                            accent: '#374336',
+                            card: '#F5F5F5',
+                            muted: '#8e8e8e'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Syncopate', 'sans-serif'],
+                        body: ['Manrope', 'sans-serif'],
+                        mono: ['Courier New', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP / Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <style>
+        :root {
+            --c-bg: #FFFFFF;
+            --c-dark: #121212;
+            --c-accent: #374336;
+        }
+
+        body {
+            background-color: var(--c-bg);
+            color: var(--c-dark);
+            margin: 0;
+            overflow-x: hidden;
+            opacity: 0;
+        }
+
+        .text-transparent-stroke {
+            -webkit-text-stroke: 2px var(--c-dark);
+            color: transparent;
+        }
+
+        .text-transparent-stroke-white {
+            -webkit-text-stroke: 2px #FFFFFF;
+            color: transparent;
+        }
+
+        .loader {
+            position: fixed; inset: 0; background: #FFFFFF; z-index: 11000;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .loader-text {
+            font-family: 'Syncopate', sans-serif; font-size: 5vw; font-weight: 700;
+            -webkit-text-stroke: 2px var(--c-dark); color: transparent;
+        }
+        .loader-bar {
+            position: absolute; bottom: 0; left: 0; height: 4px; background: var(--c-dark); width: 0%;
+        }
+
+        .word-wrap { display: inline-block; overflow: hidden; vertical-align: top; }
+        .word-inner { display: inline-block; transform: translateY(110%); }
+
+        .noise-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9000; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+        }
+
+        /* Card Stack */
+        .stack-section { position: relative; padding: 10vh 0; background: var(--c-bg); }
+        .card-item { position: sticky; top: 15vh; height: 70vh; width: 100%; display: flex; align-items: center; justify-content: center; margin-bottom: 5vh; }
+        .card-inner { width: 90%; max-width: 1200px; height: 100%; background: #F9F9F9; border: 1px solid rgba(0,0,0,0.1); display: grid; grid-template-columns: 1fr 1.2fr; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1); overflow: hidden; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.5s ease; }
+        .card-inner:hover .card-img { transform: scale(1.05); }
+
+        .glow-btn {
+            position: relative; overflow: hidden;
+        }
+        .glow-btn::before {
+            content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(55, 67, 54, 0.1);
+            border-radius: 50%; transform: translate(-50%, -50%); transition: width 0.6s ease, height 0.6s ease;
+        }
+        .glow-btn:hover::before { width: 300px; height: 300px; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="noise-overlay"></div>
+
+    <!-- Preloader -->
+    <div class="loader">
+        <div class="loader-text">SYSTEM</div>
+        <div class="loader-bar"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full p-8 flex justify-between items-center z-50 mix-blend-difference text-white">
+        <div class="font-display font-bold text-xl">DS1</div>
+        <div class="hidden md:flex gap-10 text-xs uppercase font-mono">
+            <a href="#typography" class="hover:opacity-50">Typography</a>
+            <a href="#components" class="hover:opacity-50">Components</a>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section class="h-screen relative flex items-center justify-center overflow-hidden bg-system-bg">
+        <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+            <div class="w-[80vw] h-[80vw] border border-black rounded-full animate-ping" style="animation-duration: 10s;"></div>
+        </div>
+        <div class="relative z-10 text-center flex flex-col items-center">
+            <h1 class="font-display text-[15vw] leading-none text-transparent-stroke overflow-hidden hero-title hover:text-system-dark transition-colors duration-700 cursor-pointer">
+                <span class="block split-text">PURE</span>
+            </h1>
+            <h1 class="font-display text-[15vw] leading-[0.8] text-system-dark overflow-hidden hero-title">
+                <span class="block split-text">FORM</span>
+            </h1>
+            <p class="mt-8 text-sm uppercase tracking-[0.5em] font-mono text-system-dark/50 hero-fade">Transparent Lettering Focus</p>
+        </div>
+    </section>
+
+    <!-- 2. Typography -->
+    <section id="typography" class="py-32 px-6 md:px-20 border-b border-black/10">
+        <h2 class="font-display text-4xl mb-16 text-transparent-stroke">TYPOGRAPHY</h2>
+        <div class="space-y-12 max-w-5xl">
+            <div class="grid grid-cols-12 border-b border-black/10 pb-8 items-baseline">
+                <div class="col-span-3 text-xs font-mono text-black/50">H1 Display</div>
+                <div class="col-span-9"><h1 class="font-display text-6xl text-transparent-stroke">SYNC <span class="text-system-dark">OPATE</span></h1></div>
+            </div>
+            <div class="grid grid-cols-12 border-b border-black/10 pb-8 items-baseline">
+                <div class="col-span-3 text-xs font-mono text-black/50">H2 Title</div>
+                <div class="col-span-9"><h2 class="font-display text-4xl">ARCHITECTURE</h2></div>
+            </div>
+            <div class="grid grid-cols-12 border-b border-black/10 pb-8 items-baseline">
+                <div class="col-span-3 text-xs font-mono text-black/50">Body Lg</div>
+                <div class="col-span-9"><p class="font-body text-2xl font-light">Structure as sculpture. The white space dictates the flow.</p></div>
+            </div>
+            <div class="grid grid-cols-12 pb-8 items-baseline">
+                <div class="col-span-3 text-xs font-mono text-black/50">Labels</div>
+                <div class="col-span-9"><span class="font-mono text-xs uppercase tracking-widest bg-black text-white px-2 py-1">Mono 400</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Colors -->
+    <section id="colors" class="py-32 px-6 md:px-20 border-b border-black/10 bg-[#F9F9F9]">
+        <h2 class="font-display text-4xl mb-16 text-transparent-stroke">COLORS</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="aspect-square bg-white border border-black/10 p-6 flex flex-col justify-between hover:shadow-2xl transition-shadow">
+                <span class="font-bold">White Void</span><span class="font-mono text-xs">#FFFFFF</span>
+            </div>
+            <div class="aspect-square bg-[#121212] text-white p-6 flex flex-col justify-between hover:shadow-2xl transition-shadow">
+                <span class="font-bold text-transparent-stroke-white">Dark</span><span class="font-mono text-xs">#121212</span>
+            </div>
+            <div class="aspect-square bg-[#374336] text-white p-6 flex flex-col justify-between hover:shadow-2xl transition-shadow">
+                <span class="font-bold">Moss</span><span class="font-mono text-xs">#374336</span>
+            </div>
+            <div class="aspect-square bg-transparent border-2 border-dashed border-black/20 p-6 flex flex-col justify-between">
+                <span class="font-bold text-transparent-stroke">Outline</span><span class="font-mono text-xs">Transparent</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. UI Components (Cards Stack) -->
+    <section id="components" class="stack-section">
+        <div class="px-6 md:px-20 mb-16"><h2 class="font-display text-4xl text-transparent-stroke">COMPONENTS</h2></div>
+        
+        <div class="w-full max-w-[1400px] mx-auto relative pb-[10vh]">
+            <div class="card-item">
+                <div class="card-inner">
+                    <div class="p-12 flex flex-col justify-center bg-white relative">
+                        <h3 class="font-display text-4xl mb-4 text-transparent-stroke">PROJECT 01</h3>
+                        <p class="font-body text-system-dark/60 mb-8">Transparent lettering overlapping white backgrounds creates a brutalist print feel.</p>
+                        <button class="w-max px-8 py-4 border border-black uppercase font-mono text-xs hover:bg-black hover:text-white transition-colors glow-btn">Explore</button>
+                    </div>
+                    <div class="overflow-hidden"><img src="068eb8ef6075.webp" class="card-img" alt="Card 1"></div>
+                </div>
+            </div>
+            <div class="card-item">
+                <div class="card-inner">
+                    <div class="p-12 flex flex-col justify-center bg-white relative">
+                        <h3 class="font-display text-4xl mb-4 text-transparent-stroke">INPUTS & UI</h3>
+                        <input type="text" placeholder="Enter Data" class="w-full border-b border-black py-4 bg-transparent outline-none font-mono text-sm mb-8 focus:border-system-accent transition-colors">
+                        <button class="w-max px-8 py-4 bg-black text-white uppercase font-mono text-xs hover:bg-system-accent transition-colors">Submit</button>
+                    </div>
+                    <div class="overflow-hidden"><img src="98984301b87c.webp" class="card-img" alt="Card 2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 & 6. Icons and Animations -->
+    <section class="py-32 px-6 md:px-20 bg-black text-white">
+        <h2 class="font-display text-4xl mb-16 text-transparent-stroke-white">ICONS & MOTION</h2>
+        <div class="grid grid-cols-4 gap-8 mb-16">
+            <iconify-icon icon="solar:arrow-right-up-linear" class="text-4xl hover:text-system-accent transition-colors cursor-pointer"></iconify-icon>
+            <iconify-icon icon="solar:box-minimalistic-linear" class="text-4xl hover:text-system-accent transition-colors cursor-pointer"></iconify-icon>
+            <iconify-icon icon="solar:layers-minimalistic-linear" class="text-4xl hover:text-system-accent transition-colors cursor-pointer"></iconify-icon>
+            <iconify-icon icon="solar:mouse-circle-linear" class="text-4xl hover:text-system-accent transition-colors cursor-pointer"></iconify-icon>
+        </div>
+        
+        <div class="overflow-hidden whitespace-nowrap border-y border-white/20 py-4">
+            <div class="inline-block animate-[scroll_20s_linear_infinite]">
+                <span class="font-display text-6xl text-transparent-stroke-white mx-8">INFINITE MARQUEE</span>
+                <span class="font-display text-6xl mx-8">INFINITE MARQUEE</span>
+            </div>
+            <div class="inline-block animate-[scroll_20s_linear_infinite]">
+                <span class="font-display text-6xl text-transparent-stroke-white mx-8">INFINITE MARQUEE</span>
+                <span class="font-display text-6xl mx-8">INFINITE MARQUEE</span>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+        const lenis = new Lenis({ smooth: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        function splitText(el) {
+            const words = el.innerText.split(' ');
+            el.innerHTML = '';
+            words.forEach(w => {
+                el.innerHTML += `<span class="word-wrap"><span class="word-inner">${w}&nbsp;</span></span>`;
+            });
+        }
+        document.querySelectorAll('.split-text').forEach(splitText);
+
+        const loadTl = gsap.timeline({ onComplete: () => {
+            document.body.style.opacity = 1;
+            gsap.to('.hero-title .word-inner', { y: 0, duration: 1.5, stagger: 0.1, ease: 'power4.out' });
+        }});
+        loadTl.to('.loader-bar', { width: '100%', duration: 1.2, ease: 'expo.inOut' })
+              .to('.loader', { yPercent: -100, duration: 1, ease: 'power4.inOut' });
+
+        // Card Stack
+        const cards = gsap.utils.toArray('.card-item');
+        cards.forEach((card, i) => {
+            const next = cards[i+1];
+            if (next) {
+                gsap.to(card.querySelector('.card-inner'), {
+                    scale: 0.9, opacity: 0.5,
+                    scrollTrigger: { trigger: next, start: "top bottom", end: "top 15vh", scrub: true }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
